@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NorthCity</title>
+    <style>
+        /* Réinitialisation et style général */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0b1138; /* Bleu nuit très foncé */
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* En-tête (Navbar) */
+        header {
+            background-color: #1f2229;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.5rem;
+            color: #ffffff;
+        }
+
+        nav {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        nav a, nav button {
+            background: none;
+            border: none;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #d1d5db; /* Blanc/gris clair par défaut */
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        nav a:hover, nav button:hover {
+            color: #ffffff;
+        }
+
+        /* Couleur bleue pour l'onglet actif */
+        nav button.active {
+            color: #4a80f5;
+        }
+
+        /* Contenu principal */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* Section Infos */
+        .section-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 50px 40px;
+            gap: 50px;
+        }
+
+        .text-content {
+            flex: 1;
+            text-align: center;
+        }
+
+        .text-content h1 {
+            font-family: 'Arial Black', Impact, sans-serif;
+            font-size: 1.7rem;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .text-content p {
+            font-size: 1.05rem;
+            line-height: 1.5;
+            color: #e5e7eb;
+        }
+
+        /* Texte en surbrillance jaune */
+        .highlight {
+            color: #facc15;
+            font-weight: 600;
+        }
+
+        /* Conteneur des images Infos */
+        .image-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .image-container img {
+            width: 100%;
+            max-width: 500px;
+            height: 280px;
+            object-fit: cover;
+            border-radius: 15px;
+            border: 3px solid #4b5563;
+            background-color: #161b40;
+        }
+
+        /* Ligne de séparation horizontale */
+        .divider {
+            border: none;
+            height: 2px;
+            background-color: #6b7280;
+            width: 100%;
+        }
+
+        /* ================= SECTION MEMBRES ================= */
+        #vue-membres {
+            display: none; /* Caché au démarrage */
+            flex: 1;
+            padding: 50px 40px;
+            max-width: 1250px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Grille : 5 colonnes verticales, 2 rangées horizontales */
+        .membres-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 25px;
+        }
+
+        /* Carte verticale d'un membre */
+        .membre-card {
+            background-color: #161e35;
+            border: 2px solid #2b3654;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .membre-card:hover {
+            transform: translateY(-5px);
+            border-color: #4a80f5;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Image carrée en haut */
+        .membre-card img {
+            width: 100%;
+            aspect-ratio: 1 / 1; /* Force le format carré */
+            object-fit: cover;
+            border-radius: 8px;
+            background-color: #0b1138;
+            border: 1px solid #374151;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        /* Nom en dessous de l'image */
+        .membre-card h3 {
+            font-size: 1.05rem;
+            color: #ffffff;
+            margin-bottom: 5px;
+            word-break: break-word;
+        }
+
+        /* Ligne pour le rôle */
+        .membre-card p.role {
+            font-size: 0.85rem;
+            color: #facc15;
+            font-weight: 600;
+        }
+
+        /* ================= MODALE DE PROFIL (POP-UP) ================= */
+        .modal-overlay {
+            display: none; /* Cachée par défaut */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background-color: #132524; /* Vert très foncé / ardoise inspiré de ta maquette */
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            border-radius: 16px;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            border: 1px solid #2b4543;
+        }
+
+        /* Bouton de fermeture (X) */
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            font-size: 1.2rem;
+            line-height: 1;
+            cursor: pointer;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background-color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* Grande bannière en haut */
+        .modal-banner {
+            width: 100%;
+            height: 280px;
+            background-color: #1f2d2c;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-banner img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Zone de contenu sous la bannière */
+        .modal-body {
+            padding: 0 40px 40px 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Photo de profil ronde qui chevauche la bannière */
+        .modal-avatar {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #132524;
+            background-color: #0e1c1b;
+            margin: -55px auto 15px auto;
+            display: block;
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Nom du membre dans la modale */
+        .modal-body h2 {
+            font-family: Georgia, 'Times New Roman', serif;
+            font-size: 1.65rem;
+            color: #ffffff;
+            margin-bottom: 18px;
+        }
+
+        /* Description du membre */
+        .modal-description {
+            font-size: 0.98rem;
+            line-height: 1.65;
+            color: #d1d5db;
+            max-width: 520px;
+            margin: 0 auto;
+            white-space: pre-line; /* Permet de garder les sauts de ligne */
+        }
+
+        /* Barre de défilement personnalisée dans la modale */
+        .modal-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        .modal-box::-webkit-scrollbar-thumb {
+            background-color: #3a5a58;
+            border-radius: 3px;
+        }
+
+        /* Pied de page (Footer) */
+        footer {
+            background-color: #1f2229;
+            padding: 15px 230px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 35px;
+            font-size: 0.85rem;
+        }
+
+        .footer-links a {
+            color: #d1d5db;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: #ffffff;
+            text-decoration: underline;
+        }
+
+        .footer-links span {
+            color: #9ca3af;
+        }
+
+        /* Adaptation mobile / petits écrans */
+        @media (max-width: 1050px) {
+            .membres-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 850px) {
+            .section-row {
+                flex-direction: column;
+                padding: 30px 20px;
+            }
+            .section-row.reverse-mobile {
+                flex-direction: column-reverse;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .membres-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .modal-body {
+                padding: 0 20px 30px 20px;
+            }
+            .modal-banner {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- EN-TÊTE -->
+    <header>
+        <div class="logo">NorthCity</div>
+        <nav>
+            <button id="btn-infos" class="active" onclick="afficherOnglet('infos')">Infos</button>
+            <button id="btn-membres" onclick="afficherOnglet('membres')">Membres</button>
+            <!-- Remplace "#" par le lien de ta map interactive -->
+            <a href="http://144.31.46.6:14602" target="_blank">Map Intéractive</a>
+        </nav>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main>
+        
+        <!-- VUE 1 : INFOS (Affichée par défaut) -->
+        <div id="vue-infos">
+            <!-- Première rangée -->
+            <section class="section-row">
+                <div class="text-content">
+                    <h1>Qu'es-ce que c'est <span class="highlight">NorthCity</span> ?</h1>
+                    <p>
+                        <span class="highlight">NorthCity</span> est un projet de serveur Minecraft québécois créé en avril 2026 par trois builders passioné. Le but du serveur est d'avoir un serveur mieux réglementé, car nous trouvions que les autres serveurs Minecraft de build n'était pas assez réglementé. Chacun a sa ville distincte relié aux autres par des réseaux de routes et autoroutes. Le style d'architecture du serveur est le style nord-américain, spécifiquement du québec. Dans les villes, nous trouvons des maisons, des commerces, des immeubles et bien d'autres.
+                    </p>
+                </div>
+                <div class="image-container">
+                    <img src="Image-Accueil1.png" alt="Vue aérienne de NorthCity">
+                </div>
+            </section>
+
+            <hr class="divider">
+
+            <!-- Deuxième rangée -->
+            <section class="section-row reverse-mobile">
+                <div class="image-container">
+                    <!-- Mets le chemin de ta deuxième image dans src="..." -->
+                    <img src="Image-Accueil2.png" alt="Stationnement et commerces de NorthCity">
+                </div>
+                <div class="text-content">
+                    <h1>Comment nous <span class="highlight">rejoindre</span> ?</h1>
+                    <p>
+                        Si vous êtes intéressé à <span class="highlight">rejoindre</span> notre projet, vous devez avoir de l'expérience avec la construction Minecraft. Vous devez également avoir la version JAVA de Minecraft. Ensuite, vous devez <span class="highlight">rejoindre</span> le serveur discord avec le lien au bas de la page web. Rendu sur le serveur, toute les instructions a suivre seront indiqué pour vous aider a rejoindre notre projet.
+                    </p>
+                </div>
+            </section>
+        </div>
+
+        <!-- VUE 2 : MEMBRES (Grille 2 rangées x 5 colonnes) -->
+        <div id="vue-membres">
+            <div class="membres-grid" id="grille-membres">
+                <!-- Les 10 cartes sont générées automatiquement par le JavaScript ci-dessous -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODALE DE PROFIL MEMBRE -->
+    <div id="modal-membre" class="modal-overlay" onclick="fermerModaleSiFond(event)">
+        <div class="modal-box">
+            <button class="modal-close" onclick="fermerModale()" aria-label="Fermer">&times;</button>
+            <div class="modal-banner">
+                <img id="modal-banner-img" src="" alt="Bannière du membre">
+            </div>
+            <div class="modal-body">
+                <img id="modal-avatar-img" class="modal-avatar" src="" alt="Avatar du membre">
+                <h2 id="modal-nom"></h2>
+                <p id="modal-description" class="modal-description"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIED DE PAGE -->
+    <footer>
+        <div class="logo">NorthCity</div>
+        <div class="footer-links">
+            <!-- Remplace "#" par ton lien d'invitation Discord -->
+            <a href="https://discord.gg/wKQvgjGreV" target="_blank">Serveur discord</a>
+            <!-- Seul "King_Capybara" est un lien cliquable -->
+            <span>Créé par <a href="https://king-capybara-portfolio.netlify.app/" target="_blank">King_Capybara</a></span>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // 1. GESTION DES ONGLETS INFOS / MEMBRES
+        function afficherOnglet(onglet) {
+            const vueInfos = document.getElementById('vue-infos');
+            const vueMembres = document.getElementById('vue-membres');
+            const btnInfos = document.getElementById('btn-infos');
+            const btnMembres = document.getElementById('btn-membres');
+
+            if (onglet === 'infos') {
+                vueInfos.style.display = 'block';
+                vueMembres.style.display = 'none';
+                
+                btnInfos.classList.add('active');
+                btnMembres.classList.remove('active');
+            } else if (onglet === 'membres') {
+                vueInfos.style.display = 'none';
+                vueMembres.style.display = 'block';
+                
+                btnMembres.classList.add('active');
+                btnInfos.classList.remove('active');
+            }
+        }
+
+        // 2. DONNÉES DES 10 MEMBRES (À modifier facilement ici)
+        const membres = [
+            {
+                nom: "LPS",
+                role: "Le Maitre",
+                image: "PP-LPS.png",       // Image carrée de la carte + avatar rond dans la modale
+                banniere: "Ban-LPS.png",    // Grande image en haut de la modale
+                description: "LPS est le créateur du serveur, mais il n'a pas encore écrit sa description.\nÇa arrive bientôt !"
+            },
+            {
+                nom: "King_Capybara",
+                role: "Le Voleur D'Idée",
+                image: "PP-Moi.png",
+                banniere: "Image-Accueil2.png",
+                description: "Hey !\nMoi c'est King_Capybara, je suis le créateur de cette page web et buildeur sur le serveur NorthCity. J'adore ce projet Minecraft, puisque nous pouvons construire notre ville comme nous le voulons tout en ayant d'autres villes a proximité pour ne pas se sentir éloigné. Si tu veux en savoir plus sur moi, le lien vers mon portfolio est dans le bas de la page."
+            },
+            {
+                nom: "Trylisten",
+                role: "L'Autoroutier",
+                image: "PP-Trylisten.png",
+                banniere: "Ban-Trylisten.png",
+                description: "Autoroute par ci ! Autoroute par la !\nMoi, c'est Trylisten, je suis un des buildeurs principaux du projet, comme vous l'avez remarqué, j'adore construire des autoroutes et des échangeurs.\nDans la vie, je suis également BeatMaker et j'ai remixé pas mal de bons morceaux.\nBon, je te laisse, je vais retourner faire mes autoroutes !"
+            },
+            {
+                nom: "SR33_SKiiLZz",
+                role: "Pas d'inspi",
+                image: "PP-SR33.png",
+                banniere: "Ban-SR33.png",
+                description: "SR33_SKiiLZz est un des membres principaux du serveur. Son projet est de reproduire la ville de Washington au USA à l'identique. Il a commencé en s'attaquant a la maison blanche et a continué en fesant les bâtiments importants aux alentours."
+            },
+            {
+                nom: "Maxou_Builder",
+                role: "Le Chef Du Réalisme",
+                image: "PP-Maxou.png",
+                banniere: "Ban-Maxou.png",
+                description: "Une construction que l’on peut voir à des kilomètres à la ronde, ​c’est moi !\nJe m’occupe de tout ce qui est la construction des gratte ciels de bureau de ma ville.\nAvec des styles originaux et uniques.\nMais c’est pas tout, tout l’intérieur est également aménagé,\ndes systèmes d’ascenseur redstone aux aménagements des pièces.\nDe plus que l’aménagement des étages dans mes immeubles est réservé à tout ceux qui souhaitent s’y installer."
+            },
+            {
+                nom: "JayOnSaturn",
+                role: "Le Détailleur",
+                image: "PP-Skyzz.png",
+                banniere: "Ban-Skyzz.png",
+                description: "JayOnSaturn aussi connu sous le nom de SkyZz est un buildeur sur le serveur.\nIl construit des bâtiments super réaliste avec beaucoup de détails. Il a même reproduit le laboratoire de Hawkins dans Stranger Things !"
+            },
+            {
+                nom: "Imagine Craft",
+                role: "Le Buildeur Indécis",
+                image: "PP-Ethan.png",
+                banniere: "Ban-Ethan.png",
+                description: "Imagine Craft est un buildeur qui construis des bâtiments très détaillé et réaliste en allant des maisons jusqu'aux gratte-ciels. Ce buildeur a rejoint en novembre 2026 et en décembre, il avait déja une ville bien balaise."
+            },
+            {
+                nom: "Membre 8",
+                role: "Rôle",
+                image: "PP-Base.png",
+                banniere: "",
+                description: "Personne n'occupe cette carte pour l'instant.\nSi tu veux voir ton profil ici, rejoin l'aventure !"
+            },
+            {
+                nom: "Membre 9",
+                role: "Rôle",
+                image: "PP-Base.png",
+                banniere: "",
+                description: "Personne n'occupe cette carte pour l'instant.\nSi tu veux voir ton profil ici, rejoin l'aventure !"
+            },
+            {
+                nom: "Membre 10",
+                role: "Rôle",
+                image: "PP-Base.png",
+                banniere: "",
+                description: "Personne n'occupe cette carte pour l'instant.\nSi tu veux voir ton profil ici, rejoin l'aventure !"
+            }
+        ];
+
+        // 3. GÉNÉRATION DES CARTES DANS LA GRILLE
+        const grilleMembres = document.getElementById('grille-membres');
+
+        membres.forEach((membre, index) => {
+            const card = document.createElement('div');
+            card.className = 'membre-card';
+            card.onclick = () => ouvrirModale(index);
+
+            card.innerHTML = `
+                <img src="${membre.image}" alt="${membre.nom}">
+                <h3>${membre.nom}</h3>
+                <p class="role">${membre.role}</p>
+            `;
+
+            grilleMembres.appendChild(card);
+        });
+
+        // 4. OUVERTURE / FERMETURE DE LA MODALE
+        const modalOverlay = document.getElementById('modal-membre');
+
+        function ouvrirModale(index) {
+            const membre = membres[index];
+            document.getElementById('modal-banner-img').src = membre.banniere;
+            document.getElementById('modal-avatar-img').src = membre.image;
+            document.getElementById('modal-nom').textContent = membre.nom;
+            document.getElementById('modal-description').textContent = membre.description;
+            
+            modalOverlay.classList.add('open');
+        }
+
+        function fermerModale() {
+            modalOverlay.classList.remove('open');
+        }
+
+        // Ferme la modale si on clique en dehors de la boîte (sur le fond sombre)
+        function fermerModaleSiFond(event) {
+            if (event.target === modalOverlay) {
+                fermerModale();
+            }
+        }
+    </script>
+
+</body>
+</html>
